@@ -22,14 +22,14 @@ public class ProductController {
 
     @GetMapping("/simulate")
     public ResponseEntity<String> simulateFailure(@RequestParam(defaultValue = "false") boolean fail) {
-        if (fail) throw new RuntimeException("Simulated Failure");
+        if (fail) throw new IllegalStateException("Simulated Failure");
         return ResponseEntity.ok("Product Service is OK");
     }
 
     @PostMapping
     public ResponseEntity<ProductResponse> createProduct(@RequestBody ProductRequest productRequest) {
         log.info("Created Product {}", productRequest);
-        return new ResponseEntity<ProductResponse>(productService.createProduct(productRequest),
+        return new ResponseEntity<>(productService.createProduct(productRequest),
                 HttpStatus.CREATED);
     }
 

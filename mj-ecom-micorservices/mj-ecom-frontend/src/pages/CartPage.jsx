@@ -25,6 +25,7 @@ function CartPage() {
             // Send order data to confirmation page
             navigate("/order-confirmation", { state: { order: response.data } });
         } catch (err) {
+            console.log("Failed to place order. Try again.", err);
             setOrderError("Failed to place order. Try again.");
         } finally {
             setPlacing(false);

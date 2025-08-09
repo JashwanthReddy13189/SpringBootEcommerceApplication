@@ -1,9 +1,9 @@
 package mj.ecom.orderservice.service;
 
-import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import mj.ecom.orderservice.clients.ProductServiceClient;
 import mj.ecom.orderservice.clients.UserServiceClient;
 import mj.ecom.orderservice.dto.CartItemRequest;
@@ -13,12 +13,12 @@ import mj.ecom.orderservice.model.CartItem;
 import mj.ecom.orderservice.repository.CartItemRepository;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
+@Slf4j
 public class CartService {
 
     private final CartItemRepository cartItemRepository;
@@ -31,7 +31,7 @@ public class CartService {
     @Retry(name = "retryBreaker", fallbackMethod = "addToCartFallBack")
     public boolean addToCart(String userId, CartItemRequest request) {
         // retires done if any service goes down
-        System.out.println(" Retries done: - " + ++attemptCount);
+        log.info(" Retries done: - {}", ++attemptCount);
         // Look for product
         ProductResponse productResponse = productServiceClient.getAllProductById(String.valueOf(request.getProductId()));
         if (productResponse == null || productResponse.getStockQuantity() < request.getQuantity()) {
@@ -64,15 +64,12 @@ public class CartService {
         return true;
     }
 
-    public boolean addToCartFallBack(String userId, CartItemRequest request, Exception exception) {
-        System.out.println("addToCartFallBack called:");
-        exception.printStackTrace();
+    public boolean addToCartFallBack() {
+        log.info("addToCartFallBack called:");
         return false;
     }
 
     public boolean deleteItemFromCart(String userId, String productId) {
-        //Optional<Product> productOpt = productRepository.findById(productId);
-        //Optional<User> userOpt = userRepository.findById(Long.valueOf(userId));
         CartItem cartItem = cartItemRepository.findByUserIdAndProductId(userId, productId);
 
         if (cartItem != null) {

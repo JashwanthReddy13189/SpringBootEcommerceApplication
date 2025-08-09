@@ -19,7 +19,6 @@ import java.util.Map;
 public class UserController {
 
     private final UserService userService;
-    //private static Logger logger = LoggerFactory.getLogger(UserController.class);
 
     @GetMapping
     public ResponseEntity<List<UserResponse>> getAllUsers() {
@@ -51,14 +50,14 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> loginRequest) {
+    public ResponseEntity<Map<String, Object>> login(@RequestBody Map<String, String> loginRequest) {
         String username = loginRequest.get("username");
         String password = loginRequest.get("password");
         try {
             Map<String, Object> objectMap = userService.loginAndGetToken(username, password);
             return ResponseEntity.ok(objectMap);
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid credentials");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "Invalid credentials, please retry with correct credentials"));
         }
     }
 }

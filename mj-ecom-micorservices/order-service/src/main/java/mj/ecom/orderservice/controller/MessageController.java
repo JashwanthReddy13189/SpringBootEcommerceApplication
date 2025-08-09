@@ -19,7 +19,7 @@ public class MessageController {
         return message;
     }
 
-    public String fallBackRetryMethod(Exception exception) {
+    public String fallBackRetryMethod() {
         return "Hey FallBack!";
     }
 }

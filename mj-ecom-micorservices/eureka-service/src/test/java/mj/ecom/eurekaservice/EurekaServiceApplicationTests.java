@@ -8,6 +8,7 @@ class EurekaServiceApplicationTests {
 
 	@Test
 	void contextLoads() {
+		// default method for EurekaServiceApplicationTests
 	}
 
 }

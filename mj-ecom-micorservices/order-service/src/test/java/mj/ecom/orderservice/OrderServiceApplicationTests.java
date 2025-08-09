@@ -8,6 +8,7 @@ class OrderServiceApplicationTests {
 
     @Test
     void contextLoads() {
+        // default test method for OrderServiceApplicationTests
     }
 
 }
