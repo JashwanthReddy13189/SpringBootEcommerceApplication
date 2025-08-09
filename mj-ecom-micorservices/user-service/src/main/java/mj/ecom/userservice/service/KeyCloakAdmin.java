@@ -15,10 +15,12 @@ import org.springframework.web.client.RestTemplate;
 import java.net.URI;
 import java.util.*;
 
+import static mj.ecom.userservice.common.CommonEcomConstants.*;
+
 
 @Service
 @RequiredArgsConstructor
-public class KeyCloakAdmin extends CommonEcomConstants {
+public class KeyCloakAdmin {
 
     @Value("${keycloak.admin.username}")
     private String adminUsername;

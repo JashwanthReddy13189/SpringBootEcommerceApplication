@@ -1,9 +1,6 @@
 package mj.ecom.userservice.common;
 
 public class CommonEcomConstants {
-    private CommonEcomConstants() {
-        // prevent instantiation
-    }
 
     public static final String USERNAME = "username";
     public static final String PASSWORD = "password";

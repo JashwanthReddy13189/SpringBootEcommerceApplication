@@ -1,8 +1,9 @@
 package mj.ecom.notificationservice.common;
 
 public class CommonEcomConstants {
+
     private CommonEcomConstants() {
-        // prevent instantiation
+        // Prevent instantiation
     }
 
     public static final String MAIL_DEBUG = "mail.debug";
