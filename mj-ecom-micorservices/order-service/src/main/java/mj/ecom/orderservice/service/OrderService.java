@@ -110,7 +110,7 @@ public class OrderService {
                         item.getPrice(),
                         item.getPrice().multiply(new BigDecimal(item.getQuantity()))
                 ))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private OrderResponse mapToOrderResponse(Order order) {
@@ -140,7 +140,7 @@ public class OrderService {
         }
 
         return orders.stream()
-                .map(order -> mapToOrderResponse(order))
-                .collect(Collectors.toList());
+                .map(this::mapToOrderResponse)
+                .toList();
     }
 }

@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class UserServiceTest {
+class UserServiceTest {
 
     @Mock
     private UserRepository userRepository;
@@ -104,8 +104,8 @@ public class UserServiceTest {
 
         // verify keycloak methods were called
         verify(keyCloakAdmin, times(1)).getAdminAccessToken();
-        verify(keyCloakAdmin, times(1)).createUser(eq("fake-token"), eq(sampleUserRequest));
-        verify(keyCloakAdmin, times(1)).assignRealmRoleToUser(eq(sampleUserRequest.getUserName()), eq(UserRole.USER), eq("keycloak-123"));
+        verify(keyCloakAdmin, times(1)).createUser("fake-token", sampleUserRequest);
+        verify(keyCloakAdmin, times(1)).assignRealmRoleToUser(sampleUserRequest.getUserName(), UserRole.USER, "keycloak-123");
 
         // Verify userRepository.save called with user having keycloakId set
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);

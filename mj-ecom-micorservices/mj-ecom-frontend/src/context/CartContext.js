@@ -1,9 +1,9 @@
-import { createContext, useState, useContext } from "react";
+import {createContext, useState, useContext} from "react";
 import axios from "axios";
 
 const CartContext = createContext();
 
-export function CartProvider({ children }) {
+export function CartProvider({children}) {
     const [cartItems, setCartItems] = useState([]);
     const [error, setError] = useState('');
 
@@ -18,7 +18,7 @@ export function CartProvider({ children }) {
     const addToCartAPI = async (productId, quantity, token, userId) => {
         return axios.post(
             "http://localhost:8085/api/cart",
-            { productId, quantity },
+            {productId, quantity},
             {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -37,10 +37,10 @@ export function CartProvider({ children }) {
                 curr.find((item) => item.id === product.id)
                     ? curr.map((item) =>
                         item.id === product.id
-                            ? { ...item, quantity: item.quantity + 1 }
+                            ? {...item, quantity: item.quantity + 1}
                             : item
                     )
-                    : [...curr, { ...product, quantity: 1 }]
+                    : [...curr, {...product, quantity: 1}]
             );
         } catch (err) {
             setError("Failed to add to cart");
@@ -53,7 +53,7 @@ export function CartProvider({ children }) {
         setCartItems(curr =>
             curr.map(item =>
                 item.id === productId
-                    ? { ...item, quantity: Math.max(1, item.quantity + delta) }
+                    ? {...item, quantity: Math.max(1, item.quantity + delta)}
                     : item
             )
         );

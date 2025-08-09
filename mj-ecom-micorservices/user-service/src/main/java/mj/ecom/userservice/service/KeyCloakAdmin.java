@@ -1,9 +1,11 @@
 package mj.ecom.userservice.service;
 
 import lombok.RequiredArgsConstructor;
+import mj.ecom.userservice.common.CommonEcomConstants;
 import mj.ecom.userservice.dto.UserRequest;
 import mj.ecom.userservice.model.UserRole;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
@@ -11,9 +13,9 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
 
 import java.net.URI;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
+import static mj.ecom.userservice.common.CommonEcomConstants.*;
 
 
 @Service
@@ -42,20 +44,25 @@ public class KeyCloakAdmin {
 
     public String getAdminAccessToken() {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-        params.add("client_id", clientId);
-        params.add("username", adminUsername);
-        params.add("password", adminPassword);
-        params.add("grant_type", "password");
+        params.add(CLIENT_ID, clientId);
+        params.add(USERNAME, adminUsername);
+        params.add(PASSWORD, adminPassword);
+        params.add(GRANT_TYPE, PASSWORD);
 
+        HttpEntity<MultiValueMap<String, String>> entity = httpEntity(params);
+
+        String url = keyCloakUrl + REALMS + realm + "/protocol/openid-connect/token";
+
+        ResponseEntity<Map<String, Object>> response = restTemplate.exchange(url, HttpMethod.POST, entity, new ParameterizedTypeReference<>() {
+        });
+
+        return response.getBody() != null ? response.getBody().get(ACCESS_TOKEN).toString() : "Access Token not found!";
+    }
+
+    private HttpEntity<MultiValueMap<String, String>> httpEntity(MultiValueMap<String, String> params) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-        HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(params, headers);
-
-        String url = keyCloakUrl + "/realms/" + realm + "/protocol/openid-connect/token";
-
-        ResponseEntity<Map> response = restTemplate.postForEntity(url, entity, Map.class);
-
-        return response.getBody().get("access_token").toString();
+        return new HttpEntity<>(params, headers);
     }
 
     public String createUser(String token, UserRequest userRequest) {
@@ -64,33 +71,33 @@ public class KeyCloakAdmin {
         headers.setBearerAuth(token);
 
         Map<String, Object> userPayload = new HashMap<>();
-        userPayload.put("username", userRequest.getUserName());
-        userPayload.put("email", userRequest.getEmail());
-        userPayload.put("enabled", true);
-        userPayload.put("firstName", userRequest.getFirstName());
-        userPayload.put("lastName", userRequest.getLastName());
+        userPayload.put(USERNAME, userRequest.getUserName());
+        userPayload.put(EMAIL, userRequest.getEmail());
+        userPayload.put(ENABLED, true);
+        userPayload.put(FIRST_NAME, userRequest.getFirstName());
+        userPayload.put(LAST_NAME, userRequest.getLastName());
 
         Map<String, Object> credentials = new HashMap<>();
-        credentials.put("type", "password");
-        credentials.put("value", userRequest.getPassword());
-        credentials.put("temporary", false);
+        credentials.put(TYPE, PASSWORD);
+        credentials.put(VALUE, userRequest.getPassword());
+        credentials.put(TEMPORARY, false);
 
-        userPayload.put("credentials", List.of(credentials));
+        userPayload.put(CREDENTIALS, List.of(credentials));
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(userPayload, headers);
 
-        String url = keyCloakUrl + "/admin/realms/" + realm + "/users";
+        String url = keyCloakUrl + ADMIN_REALMS + realm + "/users";
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
 
         if (!HttpStatus.CREATED.equals(response.getStatusCode())) {
-            throw new RuntimeException("Failed to create user in keycloak" + response.getBody());
+            throw new IllegalStateException("Failed to create user in keycloak" + response.getBody());
         }
 
         // Extracting keycloak user id from response headers
         URI location = response.getHeaders().getLocation();
         if (location == null) {
-            throw new RuntimeException("Keycloak did not return Location Header" + response.getBody());
+            throw new IllegalStateException("Keycloak did not return Location Header" + response.getBody());
         }
 
         String path = location.getPath();
@@ -102,8 +109,9 @@ public class KeyCloakAdmin {
         headers.setBearerAuth(token);
 
         HttpEntity<Void> entity = new HttpEntity<>(headers);
-        String url = keyCloakUrl + "/admin/realms/" + realm + "/clients/" + clientUid + "/roles/" + roleName;
-        ResponseEntity<Map> response = restTemplate.exchange(url, HttpMethod.GET, entity, Map.class);
+        String url = keyCloakUrl + ADMIN_REALMS + realm + "/clients/" + clientUid + "/roles/" + roleName;
+        ResponseEntity<Map<String, Object>> response = restTemplate.exchange(url, HttpMethod.GET, entity, new ParameterizedTypeReference<>() {
+        });
         return response.getBody();
     }
 
@@ -117,12 +125,12 @@ public class KeyCloakAdmin {
 
         HttpEntity<List<Map<String, Object>>> entity = new HttpEntity<>(List.of(roleRep), headers);
 
-        String url = keyCloakUrl + "/admin/realms/" + realm + "/users/" + userId + "/role-mappings/clients/" + clientUid;
+        String url = keyCloakUrl + ADMIN_REALMS + realm + "/users/" + userId + "/role-mappings/clients/" + clientUid;
 
         ResponseEntity<Void> response = restTemplate.postForEntity(url, entity, Void.class);
 
         if (!response.getStatusCode().is2xxSuccessful()) {
-            throw new RuntimeException(" Failed to assign role" + roleName + " to user " + username + ": HTTP " + response.getStatusCode() + " " + response.getBody());
+            throw new IllegalArgumentException(" Failed to assign role" + roleName + " to user " + username + ": HTTP " + response.getStatusCode() + " " + response.getBody());
         }
     }
 
@@ -137,14 +145,15 @@ public class KeyCloakAdmin {
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
         HttpEntity<MultiValueMap<String, String>> entity = new HttpEntity<>(params, headers);
 
-        String url = keyCloakUrl + "/realms/" + realm + "/protocol/openid-connect/token";
+        String url = keyCloakUrl + REALMS + realm + "/protocol/openid-connect/token";
 
-        ResponseEntity<Map> response = restTemplate.postForEntity(url, entity, Map.class);
+        ResponseEntity<Map<String, Object>> response = restTemplate.exchange(url, HttpMethod.POST, entity, new ParameterizedTypeReference<>() {
+        });
 
-        if (!response.getStatusCode().is2xxSuccessful() || !response.getBody().containsKey("access_token")) {
-            throw new RuntimeException("Failed to obtain user access token from Keycloak");
+        if (!Objects.requireNonNull(response.getBody()).containsKey("access_token")) {
+            throw new IllegalArgumentException(" Failed to obtain user access token from keycloak ");
         }
-        return response.getBody().get("access_token").toString();
+        return response.getBody().get(ACCESS_TOKEN).toString();
     }
 }
 

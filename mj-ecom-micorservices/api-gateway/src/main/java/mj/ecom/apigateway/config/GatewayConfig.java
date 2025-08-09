@@ -35,7 +35,7 @@ public class GatewayConfig {
     // we are rewriting paths using custom configs
     @Bean
     public RouteLocator routes(RouteLocatorBuilder builder) {
-        log.debug("Eureka service url - " + eurekaUrl);
+        log.info("Eureka service url - {} ", eurekaUrl);
         return builder.routes()
                 .route("user-service", r -> r.path("/api/users","/api/users/**")
                         //.filters(f -> f.rewritePath("/users(?<segment>/?.*)", "/api/users${segment}")) // regex to hide api mappings

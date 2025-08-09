@@ -2,12 +2,8 @@ package mj.ecom.userservice.service;
 
 import mj.ecom.userservice.dto.UserRequest;
 import mj.ecom.userservice.model.UserRole;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.amqp.utils.test.TestUtils;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.*;
 import org.springframework.test.context.TestPropertySource;

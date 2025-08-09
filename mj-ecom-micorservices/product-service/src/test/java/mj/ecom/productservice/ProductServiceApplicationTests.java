@@ -8,6 +8,7 @@ class ProductServiceApplicationTests {
 
     @Test
     void contextLoads() {
+        // default tests method for ProductServiceApplicationTests
     }
 
 }

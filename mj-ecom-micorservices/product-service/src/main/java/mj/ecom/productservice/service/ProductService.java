@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -64,7 +63,7 @@ public class ProductService {
     public List<ProductResponse> getAllProducts() {
         return productRepository.findByActiveTrue().stream()
                 .map(this::mapToProductResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public boolean deleteProduct(String id) {
@@ -80,7 +79,7 @@ public class ProductService {
         String regex = ".*" + Pattern.quote(keyword) + ".*"; // Escapes special regex characters
         return productRepository.findByActiveTrueAndStockQuantityGreaterThanAndNameRegexIgnoreCase(0, regex).stream()
                 .map(this::mapToProductResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public Optional<ProductResponse> getAllProductById(String id) {

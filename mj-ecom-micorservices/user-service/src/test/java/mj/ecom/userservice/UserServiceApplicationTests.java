@@ -8,6 +8,7 @@ class UserServiceApplicationTests {
 
     @Test
     void contextLoads() {
+        // default test method for UserServiceApplicationTests
     }
 
 }

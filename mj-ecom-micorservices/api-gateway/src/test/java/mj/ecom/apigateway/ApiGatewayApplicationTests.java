@@ -8,6 +8,7 @@ class ApiGatewayApplicationTests {
 
 	@Test
 	void contextLoads() {
+		// default api gateway application tests ignored
 	}
 
 }
