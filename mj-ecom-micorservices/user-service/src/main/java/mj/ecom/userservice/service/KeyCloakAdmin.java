@@ -1,7 +1,6 @@
 package mj.ecom.userservice.service;
 
 import lombok.RequiredArgsConstructor;
-import mj.ecom.userservice.common.CommonEcomConstants;
 import mj.ecom.userservice.dto.UserRequest;
 import mj.ecom.userservice.model.UserRole;
 import org.springframework.beans.factory.annotation.Value;
