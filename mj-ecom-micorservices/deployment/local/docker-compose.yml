@@ -33,7 +33,7 @@ services:
 
   mongo:
     container_name: mongo
-    image: mongodb/mongodb-community-server:7.0.1-ubuntu2204
+    image: mongodb/mongodb-community-server:latest
     mem_limit: 700mb
     ports:
       - "27017:27017"
@@ -263,7 +263,7 @@ services:
       - loki
 
   gateway:
-    image: nginx:latest
+    image: nginx
     depends_on:
       - read
       - write
