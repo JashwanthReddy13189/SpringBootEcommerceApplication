@@ -62,3 +62,18 @@ spring:
         jwt:
           issuer-uri: http://localhost:8443/realms/mj-ecom
           jwk-set-uri: http://keycloak:8080/realms/mj-ecom/protocol/openid-connect/certs
+
+  cloud:
+    gateway:
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:5000"   # your React app origin
+            allowedHeaders: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowCredentials: true
