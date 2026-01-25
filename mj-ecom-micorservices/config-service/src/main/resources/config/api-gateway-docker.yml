@@ -9,20 +9,20 @@ management:
   health:
     circuitbreakers:
       enabled: true
-  tracing:
-    sampling:
-      probability: 1.0
-  zipkin:
-    tracing:
-      endpoint: http://zipkin:9411/api/v2/spans
+#  tracing:
+#    sampling:
+#      probability: 1.0
+#  zipkin:
+#    tracing:
+#      endpoint: http://zipkin:9411/api/v2/spans
 
-logging:
-  file:
-    name: logs/api-gateway-service.log
-  logback:
-    rollingpolicy:
-      max-file-size: 5MB
-      max-history: 7
+#logging:
+#  file:
+#    name: logs/api-gateway-service.log
+#  logback:
+#    rollingpolicy:
+#      max-file-size: 5MB
+#      max-history: 7
     #level:
     #root: info
     #org.springframework.cloud.gateway.route.RouteDefinitionLocator: INFO

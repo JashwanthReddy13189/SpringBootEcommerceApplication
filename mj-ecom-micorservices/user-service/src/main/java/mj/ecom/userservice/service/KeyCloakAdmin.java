@@ -1,6 +1,7 @@
 package mj.ecom.userservice.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import mj.ecom.userservice.dto.UserRequest;
 import mj.ecom.userservice.model.UserRole;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,6 +18,7 @@ import java.util.*;
 import static mj.ecom.userservice.common.CommonEcomConstants.*;
 
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class KeyCloakAdmin {
@@ -42,6 +44,7 @@ public class KeyCloakAdmin {
     private final RestTemplate restTemplate;
 
     public String getAdminAccessToken() {
+        log.info("getAdminAccessToken called");
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add(CLIENT_ID, clientId);
         params.add(USERNAME, adminUsername);
@@ -51,6 +54,9 @@ public class KeyCloakAdmin {
         HttpEntity<MultiValueMap<String, String>> entity = httpEntity(params);
 
         String url = keyCloakUrl + REALMS + realm + "/protocol/openid-connect/token";
+
+        log.info("url : {}", url);
+        log.info("entity : {}", entity);
 
         ResponseEntity<Map<String, Object>> response = restTemplate.exchange(url, HttpMethod.POST, entity, new ParameterizedTypeReference<>() {
         });
@@ -65,9 +71,14 @@ public class KeyCloakAdmin {
     }
 
     public String createUser(String token, UserRequest userRequest) {
+
+        log.info("admin token: {}", token);
+
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.setBearerAuth(token);
+
+        log.info("headers : {}", headers);
 
         Map<String, Object> userPayload = new HashMap<>();
         userPayload.put(USERNAME, userRequest.getUserName());
@@ -75,17 +86,26 @@ public class KeyCloakAdmin {
         userPayload.put(ENABLED, true);
         userPayload.put(FIRST_NAME, userRequest.getFirstName());
         userPayload.put(LAST_NAME, userRequest.getLastName());
+        userPayload.put(EMAIL_VERIFIED, false);
 
         Map<String, Object> credentials = new HashMap<>();
         credentials.put(TYPE, PASSWORD);
         credentials.put(VALUE, userRequest.getPassword());
         credentials.put(TEMPORARY, false);
 
+        log.info("credentials : {}", credentials);
+
         userPayload.put(CREDENTIALS, List.of(credentials));
+
+        log.info("userPayload : {}", userPayload);
 
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(userPayload, headers);
 
+        log.info("entity for create user : {}", entity);
+
         String url = keyCloakUrl + ADMIN_REALMS + realm + "/users";
+
+        log.info("url for create user: {}", url);
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
 
@@ -100,7 +120,32 @@ public class KeyCloakAdmin {
         }
 
         String path = location.getPath();
-        return path.substring(path.lastIndexOf("/") + 1);
+        String userId = path.substring(path.lastIndexOf("/") + 1);
+
+        // triggering email verification after user creation
+        sendVerificationEmail(token, userId);
+        log.info(" mail triggered successfully - {}", userId);
+
+        return userId;
+    }
+
+    // method for sending verification email to user
+    private void sendVerificationEmail(String token, String userId) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+
+        HttpEntity<Void> entity = new HttpEntity<>(headers);
+
+        //String url = keyCloakUrl + ADMIN_REALMS + realm + "/users/" + userId + "/send-verify-email";
+        String url = keyCloakUrl + ADMIN_REALMS + realm + "/users/" + userId + "/send-verify-email?client_id=" + clientId;
+        log.info("Sending verification email to userId: {}", userId);
+        log.info("entity for sending user mail verification : {}", entity);
+
+        ResponseEntity<Void> response = restTemplate.exchange(url, HttpMethod.PUT, entity, Void.class);
+
+        if (!response.getStatusCode().is2xxSuccessful()) {
+            throw new IllegalStateException("Failed to send verification email: HTTP " + response.getStatusCode());
+        }
     }
 
     private Map<String, Object> getRealmRoleRepresentation(String token, String roleName) {
@@ -109,12 +154,15 @@ public class KeyCloakAdmin {
 
         HttpEntity<Void> entity = new HttpEntity<>(headers);
         String url = keyCloakUrl + ADMIN_REALMS + realm + "/clients/" + clientUid + "/roles/" + roleName;
+        log.info(" url and entity body for roleRep : {} and entity : {}", url, entity);
         ResponseEntity<Map<String, Object>> response = restTemplate.exchange(url, HttpMethod.GET, entity, new ParameterizedTypeReference<>() {
         });
+        log.info(" response : {}", response);
         return response.getBody();
     }
 
     public void assignRealmRoleToUser(String username, UserRole roleName, String userId) {
+        log.info(" assigning realm role to user : {} and userId : {} for realm : {}", username, userId, realm);
         String token = getAdminAccessToken();
         Map<String, Object> roleRep = getRealmRoleRepresentation(token, String.valueOf(roleName));
 

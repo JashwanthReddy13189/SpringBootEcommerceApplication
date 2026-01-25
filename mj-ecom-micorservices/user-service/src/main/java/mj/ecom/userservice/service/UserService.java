@@ -1,5 +1,6 @@
 package mj.ecom.userservice.service;
 
+import lombok.extern.slf4j.Slf4j;
 import mj.ecom.userservice.dto.AddressDTO;
 import mj.ecom.userservice.dto.UserRequest;
 import mj.ecom.userservice.dto.UserResponse;
@@ -11,11 +12,9 @@ import mj.ecom.userservice.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -33,6 +32,7 @@ public class UserService {
         String token = keyCloakAdmin.getAdminAccessToken();
         // create user in keycloak
         String keyCloakUserId = keyCloakAdmin.createUser(token, userRequest);
+        log.info("keyCloakUserId: {}", keyCloakUserId);
 
         User user = new User();
         updateUserFromRequest(user, userRequest);
@@ -66,7 +66,7 @@ public class UserService {
     private void updateUserFromRequest(User user, UserRequest userRequest) {
         BCryptPasswordEncoder bCryptPasswordEncoder = new BCryptPasswordEncoder();
         user.setUserName(userRequest.getUserName());
-        if (userRequest.getPassword() != null && userRequest.getPassword().isEmpty()) {
+        if (userRequest.getPassword() != null && !userRequest.getPassword().isEmpty()) {
             user.setPassword(bCryptPasswordEncoder.encode(userRequest.getPassword()));
         }
         user.setFirstName(userRequest.getFirstName());
@@ -103,16 +103,60 @@ public class UserService {
             addressDTO.setZipcode(user.getAddress().getZipcode());
             response.setAddress(addressDTO);
         }
+        if (user.getAddresses() != null) {
+            List<AddressDTO> addressDTOs = new ArrayList<>();
+            for (Address address : user.getAddresses()) {
+                AddressDTO addressDTO = new AddressDTO();
+                addressDTO.setStreet(address.getStreet());
+                addressDTO.setCity(address.getCity());
+                addressDTO.setState(address.getState());
+                addressDTO.setCountry(address.getCountry());
+                addressDTO.setZipcode(address.getZipcode());
+                addressDTOs.add(addressDTO);
+            }
+            response.setAddresses(addressDTOs);
+        }
         return response;
     }
 
     public Map<String, Object> loginAndGetToken(String username, String password) {
         // Call the Keycloak token endpoint with provided credentials
-        Map<String, Object> map =  new HashMap<>();
+        Map<String, Object> map = new HashMap<>();
         UserResponse userResponse = userRepository.getUserDetailsByUserName(username);
         String token = keyCloakAdmin.getUserAccessToken(username, password);
         map.put("access_token", token);
         map.put("user", userResponse);
         return map;
+    }
+
+    public String addAddressToUser(String userId, Address address) {
+        Optional<User> existingUser = userRepository.findById(userId);
+        if (existingUser.isPresent()) {
+            User user = existingUser.get();
+            log.info("User found - {}", userId);
+
+            // Get existing list, or create new if null
+            List<Address> addresses = user.getAddresses();
+            if (addresses == null) {
+                addresses = new ArrayList<>();
+            }
+
+            // Add new address
+            Address newAddress = new Address();
+            newAddress.setStreet(address.getStreet());
+            newAddress.setState(address.getState());
+            newAddress.setZipcode(address.getZipcode());
+            newAddress.setCity(address.getCity());
+            newAddress.setCountry(address.getCountry());
+
+            addresses.add(newAddress);
+
+            // Save updated user
+            user.setAddresses(addresses);
+            userRepository.save(user);
+
+            return "Address added to User - " + userId;
+        }
+        return "User not found - " + userId;
     }
 }

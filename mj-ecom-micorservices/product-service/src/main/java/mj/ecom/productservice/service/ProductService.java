@@ -1,16 +1,21 @@
 package mj.ecom.productservice.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import mj.ecom.productservice.dto.ProductRequest;
 import mj.ecom.productservice.dto.ProductResponse;
 import mj.ecom.productservice.model.Product;
 import mj.ecom.productservice.repository.ProductRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProductService {
@@ -51,6 +56,7 @@ public class ProductService {
         else product.setStockQuantity(product.getStockQuantity() + quantity);
     }
 
+    @CacheEvict(value = "productById", key = "#id")
     public Optional<ProductResponse> updateProduct(String id, ProductRequest productRequest) {
         return productRepository.findById(id)
                 .map(existingProduct -> {
@@ -60,12 +66,16 @@ public class ProductService {
                 });
     }
 
+    // For cache of all products list
+    @Cacheable(value = "productList", key = "'all'")
     public List<ProductResponse> getAllProducts() {
+        log.info("Getting all products from database");
         return productRepository.findByActiveTrue().stream()
                 .map(this::mapToProductResponse)
                 .toList();
     }
 
+    @CacheEvict(value = "products", key = "#id")
     public boolean deleteProduct(String id) {
         return productRepository.findById(id)
                 .map(product -> {
@@ -82,11 +92,14 @@ public class ProductService {
                 .toList();
     }
 
+    // For cache of single product by id
+    @Cacheable(value = "productById", key = "#id")
     public Optional<ProductResponse> getAllProductById(String id) {
         return productRepository.findByIdAndActiveTrue(id)
                 .map(this::mapToProductResponse);
     }
 
+    @CacheEvict(value = {"productById", "productList"}, key = "#productId")
     public Optional<String> reduceStock(String productId, int quantity) {
         return productRepository.findById(productId)
                 .map(existingProduct -> {
@@ -96,6 +109,10 @@ public class ProductService {
                 });
     }
 
+    @Caching(evict = {
+            @CacheEvict(value = "products", key = "#productId"),
+            @CacheEvict(value = "products", key = "'all'")
+    })
     public Optional<String> addStock(String productId, int quantity) {
         return productRepository.findById(productId)
                 .map(existingProduct -> {

@@ -1,4 +1,16 @@
 spring:
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: noreply.jashwanthreddy@gmail.com
+    password: saki klmf ofri frol
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
   data:
     mongodb:
       uri: mongodb://localhost:27017/User-Service?authSource=admin
@@ -22,9 +34,9 @@ management:
   health:
     circuitbreakers:
       enabled: true
-  tracing:
-    sampling:
-      probability: 1.0
+#  tracing:
+#    sampling:
+#      probability: 1.0
 
 eureka:
   client:
@@ -36,13 +48,13 @@ eureka:
 server:
   port: 8082
 
-logging:
-  file:
-    name: logs/user-service.log
-  logback:
-    rollingpolicy:
-      max-file-size: 5MB
-      max-history: 7
+#logging:
+#  file:
+#    name: logs/user-service.log
+#  logback:
+#    rollingpolicy:
+#      max-file-size: 5MB
+#      max-history: 7
 
 keycloak:
   admin:

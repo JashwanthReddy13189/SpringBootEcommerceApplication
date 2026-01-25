@@ -36,7 +36,7 @@ public class OrderEventConsumer {
             }
 
             try {
-                // Create rich HTML email using template service
+                // Created rich HTML email using template service
                 String htmlBody = emailTemplateService.buildModernOrderConfirmationEmail(event);
 
                 EmailDetails emailDetails = new EmailDetails();

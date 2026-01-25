@@ -2,8 +2,10 @@ package mj.ecom.userservice.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import mj.ecom.userservice.dto.AddressDTO;
 import mj.ecom.userservice.dto.UserRequest;
 import mj.ecom.userservice.dto.UserResponse;
+import mj.ecom.userservice.model.Address;
 import mj.ecom.userservice.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -60,4 +62,12 @@ public class UserController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", "Invalid credentials, please retry with correct credentials"));
         }
     }
+
+    @PostMapping("/add")
+    public ResponseEntity<String> addAddress(
+            @RequestHeader("X-User-ID") String userId,
+            @RequestBody Address address) {
+        return ResponseEntity.ok(userService.addAddressToUser(userId, address));
+    }
+
 }

@@ -1,27 +1,15 @@
 spring:
-#  datasource:
-#    url: jdbc:postgresql://localhost:5432/productdb
-#    username: jashuu
-#    password: jashuu
-#    driver-class-name: org.postgresql.Driver
-#
-#  jpa:
-#    database: postgresql
-#    show-sql: true
-#    hibernate:
-#      ddl-auto: update
-#    database-platform: org.hibernate.dialect.PostgreSQLDialect
   data:
     mongodb:
       uri: mongodb://localhost:27017/Product-Service?authSource=admin
 
-  rabbitmq:
-    host: ${RABBITMQ_HOST:localhost}
-    port: ${RABBITMQ_PORT:5672}
-    username: ${RABBITMQ_USERNAME:guest}
-    password: ${RABBITMQ_PASSWORD:guest}
-    virtual-host: ${RABBITMQ_VHOST:guest}
-    connection-timeout: 30000
+#  rabbitmq:
+#    host: ${RABBITMQ_HOST:localhost}
+#    port: ${RABBITMQ_PORT:5672}
+#    username: ${RABBITMQ_USERNAME:guest}
+#    password: ${RABBITMQ_PASSWORD:guest}
+#    virtual-host: ${RABBITMQ_VHOST:guest}
+#    connection-timeout: 30000
 
 management:
   endpoints:
@@ -34,17 +22,17 @@ management:
   health:
     circuitbreakers:
       enabled: true
-  tracing:
-    sampling:
-      probability: 1.0
+#  tracing:
+#    sampling:
+#      probability: 1.0
 
 server:
   port: 8083
 
-logging:
-  file:
-    name: logs/product-service.log
-  logback:
-    rollingpolicy:
-      max-file-size: 5MB
-      max-history: 7
+#logging:
+#  file:
+#    name: logs/product-service.log
+#  logback:
+#    rollingpolicy:
+#      max-file-size: 5MB
+#      max-history: 7

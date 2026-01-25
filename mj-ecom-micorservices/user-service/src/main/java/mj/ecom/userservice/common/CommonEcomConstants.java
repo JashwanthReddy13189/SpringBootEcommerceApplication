@@ -1,7 +1,6 @@
 package mj.ecom.userservice.common;
 
 public class CommonEcomConstants {
-
     public static final String USERNAME = "username";
     public static final String PASSWORD = "password";
     public static final String CLIENT_ID = "client_id";
@@ -17,4 +16,5 @@ public class CommonEcomConstants {
     public static final String CREDENTIALS = "credentials";
     public static final String ADMIN_REALMS = "/admin/realms/";
     public static final String REALMS = "/realms/";
+    public static final String EMAIL_VERIFIED = "emailVerified";
 }

@@ -10,6 +10,8 @@ spring:
     show-sql: true
     hibernate:
       ddl-auto: update
+      jdbc:
+        time_zone: Asia/Kolkata
     database-platform: org.hibernate.dialect.PostgreSQLDialect
 
   cloud:
@@ -21,20 +23,18 @@ spring:
       kafka:
         binder:
           brokers: localhost:9092
-
-#      rabbit:
-#        bindings:
-#          createOrder-out-0:
-#            producer:
-#              routing-key-expression: '''order.tracking'''
-
-#  rabbitmq:
-#    host: ${RABBITMQ_HOST:localhost}
-#    port: ${RABBITMQ_PORT:5672}
-#    username: ${RABBITMQ_USERNAME:guest}
-#    password: ${RABBITMQ_PASSWORD:guest}
-#    virtual-host: ${RABBITMQ_VHOST:guest}
-#    connection-timeout: 30000
+  cache:
+    type: redis
+  data:
+    redis:
+      host: redis
+      port: 6379
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
 
 management:
   endpoints:
@@ -47,9 +47,9 @@ management:
   health:
     circuitbreakers:
       enabled: true
-  tracing:
-    sampling:
-      probability: 1.0
+#  tracing:
+#    sampling:
+#      probability: 1.0
 
 #rabbitmq:
 #  exchange:
@@ -62,13 +62,13 @@ management:
 server:
   port: 8084
 
-logging:
-  file:
-    name: logs/order-service.log
-  logback:
-    rollingpolicy:
-      max-file-size: 5MB
-      max-history: 7
+#logging:
+#  file:
+#    name: logs/order-service.log
+#  logback:
+#    rollingpolicy:
+#      max-file-size: 5MB
+#      max-history: 7
 
 message: "Hey Jashwanth"
 

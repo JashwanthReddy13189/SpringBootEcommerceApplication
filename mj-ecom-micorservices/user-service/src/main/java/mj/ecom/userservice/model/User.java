@@ -8,6 +8,7 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Document(collection = "users")
@@ -26,6 +27,7 @@ public class User {
     private UserRole role = UserRole.CUSTOMER;
 
     private Address address;
+    private List<Address> addresses;
 
     @CreatedDate
     private LocalDateTime createdAt;

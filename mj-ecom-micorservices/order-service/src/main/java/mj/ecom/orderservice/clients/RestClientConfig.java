@@ -1,3 +1,4 @@
+/*
 package mj.ecom.orderservice.clients;
 
 import io.micrometer.observation.ObservationRegistry;
@@ -39,3 +40,4 @@ public class RestClientConfig {
         });
     }
 }
+*/
