@@ -1,8 +1,6 @@
-![Spring Boot Commerce — Java   /   Spring Boot   /   Kafka](docs/banner.svg)
+![Commerce · Spring Boot   /   MySQL   /   Kafka](docs/cover.svg)
 
-<p align="center">
-  <a href="#how-it-works">How it works</a> &nbsp; · &nbsp; <a href="#run-locally"><strong>Run locally</strong></a> &nbsp; · &nbsp; <a href="#try-it">Try it</a> &nbsp; · &nbsp; <a href="https://github.com/mrjashwanthreddy">Developer profile ↗</a>
-</p>
+<p align="center"><a href="#how-it-works">How it works</a>　 /　 <a href="#run-locally"><strong>Run locally</strong></a>　 /　 <a href="#try-it">Try it</a>　 /　 <a href="https://github.com/mrjashwanthreddy#selected-projects">All six projects ↗</a></p>
 
 What changes when checkout moves out of a single application? This repository implements **two versions of an online store**. Follow the order flow in each to compare shared persistence with service boundaries.
 
@@ -55,4 +53,4 @@ Trace **one checkout** in the two linked source files above.
 
 ---
 
-**[Jashwanth Reddy Karumudi](https://github.com/mrjashwanthreddy)** &nbsp; · &nbsp; [LinkedIn](https://www.linkedin.com/in/jashwanth-java-developer/) &nbsp; · &nbsp; Next project → [Real-time Chat](https://github.com/mrjashwanthreddy/realtime-chat)
+[Jashwanth Reddy Karumudi](https://github.com/mrjashwanthreddy) · [LinkedIn](https://www.linkedin.com/in/jashwanth-java-developer/)　 ·　 **[Next · Spring AI Lab →](https://github.com/mrjashwanthreddy/openai)**
