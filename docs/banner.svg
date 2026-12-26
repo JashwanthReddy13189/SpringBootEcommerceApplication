@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Spring Boot Commerce">
+<defs>
+<linearGradient id="bg" x2="1" y2=".35"><stop stop-color="#091426"/><stop offset="1" stop-color="#142941"/></linearGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#74e9cc" opacity=".25"/></pattern>
+</defs>
+<rect width="1200" height="300" rx="24" fill="url(#bg)"/>
+<rect x="800" width="380" height="300" fill="url(#grid)"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="57" y="69" font-size="19" font-weight="bold" letter-spacing="3" fill="#74e9cc">02   /   SERVICE ARCHITECTURE</text>
+<text x="53" y="166" font-size="55" font-weight="bold" letter-spacing="-2" fill="#f6f9ff">Spring Boot Commerce</text>
+<text x="57" y="235" font-size="26" fill="#c3d5e7">Java   /   Spring Boot   /   Kafka</text>
+</g>
+<g transform="translate(989 150)" fill="none" stroke="#74e9cc"><circle r="125" opacity=".18"/><circle r="105" opacity=".22" stroke-dasharray="2 9"/><path d="M-105 0 0-54 105 0 0 54Z M-105 0v30L0 84 105 30V0M0 54V84M-52-27 52 27M52-27-52 27" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
